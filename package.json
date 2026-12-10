@@ -1,6 +1,6 @@
 {
   "name": "obsidian-ibis",
-  "version": "0.3.16",
+  "version": "0.3.17",
   "private": true,
   "description": "Cite from Zotero, BibTeX, CSL-JSON or RIS with Ibis, see each citation in your style, and keep a live reference list.",
   "license": "MIT",
