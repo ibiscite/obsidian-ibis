@@ -4,7 +4,8 @@ Cite from Zotero, BibTeX, CSL-JSON or RIS while you write in Obsidian, and see
 each citation and the reference list in the style you choose. The plugin works
 with [Ibis](https://ibiscite.org), a free and open-source reference app, which
 must be installed on the same computer. It runs on Obsidian for Mac, Windows
-and Linux, not on phones and tablets.
+and Linux. On a phone or tablet, notes show their citations and reference
+lists as a computer with Ibis last read them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ibiscite/obsidian-ibis/main/media/hero-dark.png">
@@ -77,8 +78,12 @@ citation whose reference is in no library is underlined in red. One the style
 cannot write, such as a record whose author list ends in "and others", keeps
 its source, underlined in amber, and its tooltip says why. A note's own
 `csl` and `lang` properties, as Pandoc reads them (`csl: ieee.csl`,
-`lang: en-GB`), choose its style and language. This needs an `ibis` command
-newer than 0.3.13; with an older one, citations show as written.
+`lang: en-GB`), choose its style and language. **Ibis: Choose citation style
+for this note**, or the palette button in the panel, searches every style Ibis
+carries, by name, field or journal, and writes the note's `csl` property. The
+Browse all button beside **Citation style** in settings does the same for the
+default style. This needs an `ibis` command newer than 0.3.13; with an older
+one, citations show as written.
 
 ![The note's csl property changes from Chicago to IEEE to Nature to APA, and the citations, a callout and the reference list follow](https://raw.githubusercontent.com/ibiscite/obsidian-ibis/main/media/styles.gif)
 
@@ -99,6 +104,14 @@ from: [[Chapter 1]], [[Chapter 2]]
 Keys no library has, and notes that are not found, are named under the list.
 **Ibis: Insert reference list** writes the list as plain text instead, which
 stays as it is.
+
+**Ibis: Copy note with formatted citations**, or the panel's copy-note
+button, copies the note as a finished document reads it: each citation in the
+note's style, a footnote style's citations as Markdown footnotes, and the
+reference list where its live list stands, or else at the end under
+References. Front matter is left out. It goes on the clipboard as Markdown and
+as rich text, so it pastes into an email, Google Docs or Word with its
+italics.
 
 **Ibis: Quote from a reference's PDF** quotes the reference under the cursor,
 or one you search for. Type words from its PDF, and each passage that holds
@@ -131,8 +144,16 @@ names a key gets this list.
 ![The reference note for LeCun, Bengio and Hinton (2015), with its typed properties, cited in two notes](https://raw.githubusercontent.com/ibiscite/obsidian-ibis/main/media/citedin.png)
 
 It needs Obsidian 1.8.7 or later on a desktop and an `ibis` command that
-supports `cite --request --for-app` ([install](https://github.com/ibiscite/ibis/blob/main/docs/cli.md#install)). It does not run on Obsidian's phone
-and tablet apps.
+supports `cite --request --for-app` ([install](https://github.com/ibiscite/ibis/blob/main/docs/cli.md#install)).
+
+**On a phone or tablet** there is no `ibis` to run, so the plugin only shows.
+Each note a computer with Ibis has read keeps its citations, as its style
+prints them, in the plugin's `data.json`, for the latest 200 notes. Once
+the vault syncs, with Obsidian Sync's plugin settings, iCloud or git, the
+phone shows those citations and the live reference list. Citations are found
+again by what they were written as, so edits on the phone keep them. One
+written on the phone shows as written until a computer reads the note.
+Searching, inserting and the panel need a computer.
 
 ## Install
 
@@ -176,13 +197,17 @@ Settings › Community plugins.
   typed YAML value, so write `title: {{title}}`. **References base** opens
   the base of reference notes.
 - **ibis command:** the command's full path. Empty uses the Ibis app's own
-  on a Mac, then finds it on PATH or where Ibis (`~/.local/bin`) and Homebrew
-  put it, since Obsidian opened from the Dock does not see a terminal's PATH.
+  on a Mac, then finds it on PATH or where Ibis (`~/.local/bin`, or the
+  Windows app's command alias) and Homebrew put it, since Obsidian opened from
+  the Dock or Start menu does not see a terminal's PATH. Obsidian from
+  Flathub reaches the computer's `ibis` through `flatpak-spawn` once it may
+  talk to `org.freedesktop.Flatpak` (in Flatseal, or with `flatpak override`).
 
 The command's path and the references you cite most stay on each computer, so
 syncing a vault through Obsidian Sync, iCloud or git does not carry one
 computer's path to another. Every other setting is in the vault's
-`data.json` and syncs with it.
+`data.json` and syncs with it, with the citations kept for phones and
+tablets.
 
 To turn the inserted keys into a document, export with Pandoc and the
 [Ibis filter](https://github.com/ibiscite/ibis/blob/main/plugins/pandoc/README.md), for example through the Pandoc plugin for
@@ -200,6 +225,7 @@ Templater, QuickAdd, Dataview and your own scripts can ask Ibis through
 | `pick()` | Opens the picker; the chosen citation's text, or `null` |
 | `references(path)` | A note's reference list in its style, one Markdown entry each |
 | `written(text, path)` | Each citation in a text and its list, in the style the note names |
+| `finished(text, path)` | The text as a finished document reads it, as **Copy note with formatted citations** copies it |
 
 A reference from `search` can carry a page: `cite({ ...found, locator: { term:
 "page", value: "12" } })`. In a Templater template,
@@ -214,14 +240,15 @@ the template runs.
   you name and your local Zotero library, to find what you cite, and reads a
   reference's PDF when you quote from it. A reference
   you look up and apply is written to the first `.bib` file you name, or to
-  Zotero. The plugin itself reads and writes none of them.
+  Zotero. The plugin itself reads and writes none of them: Node's `fs` only checks that each library file you name is there, so one moved file does not stop the rest.
 - **Network, only when you look a reference up.** Choosing **Look up … online**
   asks Ibis to resolve that one identifier with the services Ibis lists under
   Settings › Online: Crossref and DataCite for a DOI, arXiv for an arXiv ID,
   Open Library for an ISBN. Ibis sends nothing while Online actions is off,
   which is its default. The plugin itself makes no network requests.
 - **The clipboard, only when you ask.** The panel's **Copy** button puts the
-  reference list on the clipboard. The plugin never reads the clipboard.
+  reference list on the clipboard, and **Copy note with formatted citations**
+  the whole note. The plugin never reads the clipboard.
 - **No account, payment, ads or telemetry.**
 
 The plugin is plain JavaScript with no build step and no dependencies. While
