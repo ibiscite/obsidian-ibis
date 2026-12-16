@@ -1986,7 +1986,9 @@ function card(el, key, record) {
     return;
   }
   const csl = record.csl || {};
-  el.createEl("div", { cls: "ibis-title", text: csl.title || word("untitled") });
+  // Case-protection markers affect citation formatting, not the stored title.
+  const title = (csl.title || word("untitled")).replace(/<span style="nocase">([\s\S]*?)<\/span>/g, "$1");
+  el.createEl("div", { cls: "ibis-title", text: title });
   const where = [csl["container-title"] || csl.publisher, csl.DOI ? `doi:${csl.DOI}` : null].filter(Boolean).join(" · ");
   el.createEl("small", { text: [byline(csl), where].filter(Boolean).join(" · ") });
 }
