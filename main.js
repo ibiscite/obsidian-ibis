@@ -88,6 +88,7 @@ const WORDS = {
     "insertRow": "أدرج \u2068{citation}\u2069",
     "inserts": "يُدرج \u2068{citation}\u2069",
     "keyAdd": "أضف آخر",
+    "keyBrackets": "استشهاد بين قوسين مربعين",
     "keyCancel": "إلغاء",
     "keyInsert": "أدرج",
     "keyLink": "اربط ملاحظته",
@@ -245,6 +246,7 @@ const WORDS = {
     "insertRow": "Insert \u2068{citation}\u2069",
     "inserts": "Inserts \u2068{citation}\u2069",
     "keyAdd": "add another",
+    "keyBrackets": "bracketed citation",
     "keyCancel": "cancel",
     "keyInsert": "insert",
     "keyLink": "link its note",
@@ -398,6 +400,7 @@ const WORDS = {
     "insertRow": "Insertar \u2068{citation}\u2069",
     "inserts": "Inserta \u2068{citation}\u2069",
     "keyAdd": "añadir otra referencia",
+    "keyBrackets": "cita entre corchetes",
     "keyCancel": "cancelar",
     "keyInsert": "insertar",
     "keyLink": "enlazar su nota",
@@ -549,6 +552,7 @@ const WORDS = {
     "insertRow": "\u2068{citation}\u2069 を挿入",
     "inserts": "\u2068{citation}\u2069を挿入します。",
     "keyAdd": "もう1件追加",
+    "keyBrackets": "角括弧付きの引用",
     "keyCancel": "キャンセル",
     "keyInsert": "挿入",
     "keyLink": "ノートにリンク",
@@ -699,6 +703,7 @@ const WORDS = {
     "insertRow": "插入 \u2068{citation}\u2069",
     "inserts": "将插入 \u2068{citation}\u2069",
     "keyAdd": "再添加一条",
+    "keyBrackets": "带方括号的引用",
     "keyCancel": "取消",
     "keyInsert": "插入",
     "keyLink": "链接其笔记",
@@ -1824,6 +1829,17 @@ class KeySuggest extends EditorSuggest {
     this.asked = 0;
     this.ticket = {};
     this.limit = 12;
+    this.setInstructions?.([
+      { command: "↵", purpose: word("keyInsert") },
+      { command: "shift ↵", purpose: word("keyAdd") },
+      { command: `${MOD} ↵`, purpose: word("keyBrackets") },
+    ]);
+    const enter = (event) => {
+      this.suggestions?.useSelectedItem?.(event);
+      return false;
+    };
+    this.scope?.register?.(["Shift"], "Enter", enter);
+    this.scope?.register?.(["Mod"], "Enter", enter);
   }
 
   onTrigger(cursor, editor) {
@@ -1874,14 +1890,24 @@ class KeySuggest extends EditorSuggest {
     el.createDiv({ cls: "ibis-row-side" }).createSpan({ cls: "ibis-key", text: item.key });
   }
 
-  selectSuggestion(item) {
+  selectSuggestion(item, event) {
     const context = this.context;
     if (!context || !item.key) return;
-    const text = `@${item.key}`;
+    const adding = !!event?.shiftKey;
+    const brackets = adding || event?.metaKey || event?.ctrlKey;
+    const line = context.editor.getLine(context.start.line);
+    const before = line.slice(0, context.start.ch);
+    const open = before.lastIndexOf("[");
+    const opened = open >= 0 && !before.slice(open + 1).includes("]");
+    const inside = opened && line.slice(context.end.ch).includes("]");
+    let text = `@${item.key}${adding ? "; @" : ""}`;
+    if (brackets && !opened) text = `[${text}`;
+    if (brackets && !inside) text += "]";
     context.editor.replaceRange(text, context.start, context.end);
-    const end = { line: context.start.line, ch: context.start.ch + text.length };
+    const offset = adding ? (inside ? 0 : -1) : inside ? 1 : 0;
+    const end = { line: context.start.line, ch: context.start.ch + text.length + offset };
     context.editor.setCursor(end);
-    this.chosen = { ...end, text: context.editor.getLine(end.line).slice(0, end.ch) };
+    this.chosen = adding ? null : { ...end, text: context.editor.getLine(end.line).slice(0, end.ch) };
     remember(this.plugin, [item]).catch(() => {});
   }
 }
