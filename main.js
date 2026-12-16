@@ -1113,6 +1113,11 @@ function byline(csl) {
   return [names.length > 2 ? `${names[0]} et al.` : names.join(" and "), year].filter(Boolean).join(", ");
 }
 
+/** A title for display, without Ibis's case-protection markers. */
+function displayTitle(title) {
+  return title.replace(/<span (?:class|style)="nocase">([\s\S]*?)<\/span>/g, "$1");
+}
+
 /** One search hit as the modal shows it, with what Ibis read off the query's ends. */
 function reference(hit, shorthand) {
   const data = hit.item.object.data;
@@ -1121,7 +1126,7 @@ function reference(hit, shorthand) {
     id: data.id,
     fingerprint: hit.item.fingerprints?.cite,
     key: data.citation_keys && data.citation_keys[0] ? data.citation_keys[0].value : null,
-    title: csl.title || word("untitled"),
+    title: displayTitle(csl.title || word("untitled")),
     details: byline(csl),
     container: csl["container-title"] || csl.publisher || "",
     locator: shorthand?.locator?.locator || null,
@@ -1986,9 +1991,7 @@ function card(el, key, record) {
     return;
   }
   const csl = record.csl || {};
-  // Case-protection markers affect citation formatting, not the stored title.
-  const title = (csl.title || word("untitled")).replace(/<span style="nocase">([\s\S]*?)<\/span>/g, "$1");
-  el.createEl("div", { cls: "ibis-title", text: title });
+  el.createEl("div", { cls: "ibis-title", text: displayTitle(csl.title || word("untitled")) });
   const where = [csl["container-title"] || csl.publisher, csl.DOI ? `doi:${csl.DOI}` : null].filter(Boolean).join(" · ");
   el.createEl("small", { text: [byline(csl), where].filter(Boolean).join(" · ") });
 }
@@ -3682,6 +3685,7 @@ module.exports.noteName = noteName;
 module.exports.citationAt = citationAt;
 module.exports.KeySuggest = KeySuggest;
 module.exports.picked = picked;
+module.exports.displayTitle = displayTitle;
 module.exports.remember = remember;
 module.exports.bibliography = bibliography;
 module.exports.markdown = markdown;
