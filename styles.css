@@ -35,7 +35,6 @@
   background-color: var(--background-secondary);
   font-family: var(--font-monospace);
   font-size: var(--font-ui-small);
-  cursor: pointer;
 }
 
 .ibis-chip:hover,
@@ -43,69 +42,151 @@
   border-color: var(--interactive-accent);
 }
 
-.ibis-chip-text {
+button.ibis-chip-text {
+  display: block;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.ibis-chip-remove.clickable-icon {
+.ibis-chip-action.clickable-icon {
   padding: 0 var(--size-2-2);
   height: auto;
-  font-size: var(--font-ui-medium);
-  line-height: 1;
   color: var(--text-muted);
   box-shadow: none;
   background: none;
 }
 
-.ibis-chip-details {
+.mod-rtl .ibis-chip-action svg {
+  transform: scaleX(-1);
+}
+
+.ibis-chip button:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+/* One reference's details, in place of the search and its results. */
+.ibis-picker.has-details .prompt-input-container,
+.ibis-picker.has-details .prompt-results {
+  display: none;
+}
+
+.ibis-picker.has-details .ibis-picker-head {
+  padding-bottom: var(--size-4-3);
+}
+
+.ibis-details {
   display: flex;
   flex-direction: column;
-  gap: var(--size-4-2);
-  padding: var(--size-4-2) var(--size-4-3);
-  border-radius: var(--radius-m);
-  background-color: var(--background-secondary);
+  gap: var(--size-4-4);
+  padding: var(--size-4-1);
 }
 
-.ibis-chip-title {
-  font-weight: var(--font-semibold);
-  font-size: var(--font-ui-small);
+.ibis-details .ibis-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--size-4-3);
 }
 
-.ibis-chip-fields {
+.ibis-fields {
   display: grid;
-  grid-template-columns: 16em 1fr 1fr;
-  gap: var(--size-4-2);
+  grid-template-columns: 5fr 3fr 4fr;
+  gap: var(--size-4-3);
 }
 
 .ibis-field {
   display: flex;
   flex-direction: column;
-  gap: var(--size-2-1);
+  gap: var(--size-4-1);
   min-width: 0;
 }
 
-.ibis-field-label {
+.ibis-field-line {
+  display: flex;
+  gap: var(--size-4-1);
+}
+
+.ibis-field-line input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.ibis-field-line select {
+  flex: 0 0 auto;
+  max-width: 50%;
+}
+
+.ibis-label {
   font-size: var(--font-ui-smaller);
   color: var(--text-muted);
 }
 
-.ibis-field-pair {
-  display: grid;
-  grid-template-columns: 9em 1fr;
-  gap: var(--size-4-1);
-}
-
-.ibis-field input {
-  width: 100%;
-}
-
-.ibis-chip-toggles {
+/* One of three, side by side. */
+.ibis-choices {
   display: flex;
-  gap: var(--size-4-4);
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 2px;
+  border-radius: var(--button-radius);
+  background-color: var(--background-modifier-hover);
+}
+
+.ibis-choice {
+  position: relative;
+  padding: var(--size-2-2) var(--size-4-3);
+  border-radius: calc(var(--button-radius) - 2px);
   font-size: var(--font-ui-small);
   color: var(--text-muted);
+}
+
+.ibis-choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+.ibis-choice:has(input:checked) {
+  background-color: var(--background-primary);
+  box-shadow: var(--input-shadow);
+  color: var(--text-normal);
+}
+
+.ibis-choice:has(input:focus-visible) {
+  outline: 2px solid var(--background-modifier-border-focus);
+}
+
+.ibis-details-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.ibis-details-end .ibis-preview {
+  flex: 1 1 12em;
+}
+
+@media (max-width: 600px) {
+  .ibis-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
+button.ibis-cited-in-note {
+  width: 100%;
+  justify-content: start;
+  text-align: start;
 }
 
 .ibis-preview {
@@ -115,7 +196,8 @@
   overflow-wrap: anywhere;
 }
 
-.ibis-preview.is-error {
+.ibis-preview.is-error,
+.ibis-row-insert .ibis-row-title.is-error {
   color: var(--text-error);
 }
 
@@ -189,7 +271,7 @@
 
 .ibis-row-insert .ibis-row-title {
   font-family: var(--font-monospace);
-  font-weight: var(--font-semibold);
+  font-size: var(--font-ui-medium);
 }
 
 /* Suggestions while typing @ in a note. */
@@ -265,24 +347,51 @@
 }
 
 .ibis-entry-text {
-  padding-left: 1.5em;
+  padding-inline-start: 1.5em;
   line-height: var(--line-height-normal);
   /* A DOI or URL breaks to fit a narrow side panel. */
   overflow-wrap: anywhere;
 }
 
-/* A hanging indent: the first line starts 1.5em left of the rest. */
+/* Keep the hanging indent on the leading edge in Obsidian's text direction. */
 .ibis-entry-text::before {
   content: "";
-  margin-left: -1.5em;
+  margin-inline-start: -1.5em;
 }
 
-.ibis-links {
+.ibis-links,
+.ibis-suggestions {
   display: block;
 }
 
 .ibis-entry .ibis-links {
-  padding-left: 1.5em;
+  padding-inline-start: 1.5em;
+}
+
+/* Keep the note's text colour and line metrics. Reduced motion gets a
+   still highlight for the same short time. */
+.cm-focused .ibis-just-cited {
+  background-color: var(--text-highlight-bg);
+  box-shadow: 0 0 0.3em var(--text-highlight-bg), inset 0 -2px var(--text-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cm-focused .ibis-just-cited {
+    animation: ibis-citation-fade 500ms ease-out 200ms forwards;
+  }
+}
+
+@keyframes ibis-citation-fade {
+  to {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cm-focused .ibis-just-cited {
+    text-decoration: underline 2px Highlight;
+  }
 }
 
 /* A citation shown as the style prints it; its source shows on hover. */

@@ -1,6 +1,6 @@
 {
   "name": "obsidian-ibis",
-  "version": "0.3.17",
+  "version": "0.3.19",
   "private": true,
   "description": "Cite from Zotero or BibTeX as you write. See citations in over 10,000 styles, keep a live reference list, and copy notes ready to share. Uses the free Ibis app.",
   "license": "MIT",
