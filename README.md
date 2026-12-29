@@ -341,4 +341,4 @@ so Ibis supplies the app's format.
 ## Source
 
 This repository is published from [plugins/obsidian](https://github.com/ibiscite/ibis/tree/main/plugins/obsidian)
-in the Ibis repository. Please open issues and pull requests there.
+in the Ibis repository. See [how to report issues and how we give credit](https://github.com/ibiscite/ibis/blob/main/CONTRIBUTING.md).
